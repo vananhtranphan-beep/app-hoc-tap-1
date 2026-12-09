@@ -13,8 +13,18 @@ export const SourceTag: React.FC<{ kind: "user" | "web" | "ai" }> = ({ kind }) =
 };
 
 export const Card: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = "", children }) => (
-  <section className={`rounded-2xl bg-clay-card border border-clay-soft p-5 sm:p-6 ${className}`}>{children}</section>
+  <section className={`rounded-2xl bg-gradient-to-br from-[#fff4e6] via-[#fffaf3] to-[#fff0f6] border-2 border-[#ffd2a8] shadow-[0_5px_0_#ffe0c4] p-5 sm:p-6 ${className}`}>{children}</section>
 );
+
+// Màu riêng của 6 nhóm Holland: dùng cho thanh điểm, đầu thẻ nghề, huy hiệu
+export const GROUP_STYLE: Record<RiasecCode, { emoji: string; solid: string; soft: string; grad: string }> = {
+  R: { emoji: "🔧", solid: "#2e9a3c", soft: "#e3f7dc", grad: "linear-gradient(90deg,#6cc04a,#2e9a3c)" },
+  I: { emoji: "🔬", solid: "#2a78dc", soft: "#e1efff", grad: "linear-gradient(90deg,#4cc9f0,#2a78dc)" },
+  A: { emoji: "🎨", solid: "#c2479a", soft: "#fde6f3", grad: "linear-gradient(90deg,#ff70a6,#c2479a)" },
+  S: { emoji: "🤝", solid: "#e2621b", soft: "#ffeedd", grad: "linear-gradient(90deg,#ffb347,#e2621b)" },
+  E: { emoji: "🚀", solid: "#d43c3c", soft: "#ffe4e1", grad: "linear-gradient(90deg,#ff8a65,#d43c3c)" },
+  C: { emoji: "📊", solid: "#7650d8", soft: "#eee6ff", grad: "linear-gradient(90deg,#b197fc,#7650d8)" },
+};
 
 export const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button
@@ -31,12 +41,12 @@ export const Chip: React.FC<{ active: boolean; onClick: () => void; children: Re
 );
 
 const CODE_COLORS: Record<RiasecCode, string> = {
-  R: "bg-[#e7efe9] text-[#2f6b4f]",
-  I: "bg-[#e3edf5] text-[#235a80]",
-  A: "bg-[#f3e9f1] text-[#7b3f6e]",
-  S: "bg-[#f6ede2] text-[#8a5a1f]",
-  E: "bg-[#f7e6e3] text-[#94402f]",
-  C: "bg-[#ebeaf4] text-[#4a4688]",
+  R: "bg-[#d6f2cc] text-[#1f6b2a] border border-[#9fd98a]",
+  I: "bg-[#d4e8ff] text-[#1d5fb8] border border-[#9cc6f5]",
+  A: "bg-[#fbd9ec] text-[#9c2f78] border border-[#f3a6cf]",
+  S: "bg-[#ffe2c7] text-[#a8480f] border border-[#ffbb85]",
+  E: "bg-[#ffd8d2] text-[#a82c2c] border border-[#ff9f93]",
+  C: "bg-[#e4dbff] text-[#5a37b5] border border-[#c2b0f7]",
 };
 
 export const CodeBadge: React.FC<{ code: RiasecCode; full?: boolean }> = ({ code, full }) => (
