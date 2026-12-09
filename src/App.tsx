@@ -320,6 +320,7 @@ export default function App() {
               key={activeUserId}
               userId={activeUserId}
               grade={activeProfile.grade}
+              studentName={activeProfile.nickname}
               onAskTutor={(q) => {
                 setPendingQuestion(q);
                 go("ai_tutor");
