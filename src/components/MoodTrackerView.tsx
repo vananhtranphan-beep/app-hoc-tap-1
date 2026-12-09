@@ -175,7 +175,13 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
       aria-selected={tab === id}
       onClick={() => setTab(id)}
       className={`min-h-11 px-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition ${
-        tab === id ? "bg-sun-card text-navy shadow-sm" : "text-leaf-dark hover:text-navy"
+        tab === id
+          ? id === "chat"
+            ? "bg-gradient-to-r from-[#ff70a6] to-[#7650d8] text-white font-black shadow-md"
+            : "bg-sun-card text-navy font-bold shadow-sm"
+          : id === "chat"
+            ? "text-[#c2479a] font-black hover:bg-white/60"
+            : "text-leaf-dark hover:text-navy"
       }`}
     >
       <Icon className="w-4 h-4 hidden sm:block" /> {label}
@@ -209,7 +215,7 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
           <button
             onClick={() => setShowHelp(!showHelp)}
             aria-expanded={showHelp}
-            className="min-h-11 px-4 rounded-xl bg-sun-card border border-sun-line hover:border-rose-300 text-rose-700 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-11 px-4 rounded-xl bg-[#e11d48] hover:bg-[#be123c] text-white text-sm font-black inline-flex items-center gap-2 cursor-pointer shadow-[0_3px_0_#9f1239]"
           >
             <LifeBuoy className="w-4 h-4" /> Cần giúp ngay?
           </button>
@@ -263,15 +269,17 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => goTab("chat")}
-              className="min-h-11 rounded-xl border border-sun-line bg-white hover:border-leaf text-navy text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="btn-3d relative min-h-14 rounded-xl text-white text-base font-black inline-flex items-center justify-center gap-2 cursor-pointer"
+              style={{ background: "linear-gradient(110deg,#ff70a6,#c2479a 55%,#7650d8)", boxShadow: "0 4px 0 #7a2d6b", ["--btn-edge" as string]: "#7a2d6b" }}
             >
-              <MessageCircleHeart className="w-4 h-4" /> Tâm sự với AI
+              <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-[#ffd60a] text-[#4a3600] text-[10px] font-black shadow">Lắng nghe bạn</span>
+              <MessageCircleHeart className="w-5 h-5" /> Tâm sự với AI
             </button>
             <button
               onClick={() => goTab("care")}
-              className="min-h-11 rounded-xl border border-sun-line bg-white hover:border-leaf text-navy text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="btn-3d btn-lime min-h-14 rounded-xl text-base font-black inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Leaf className="w-4 h-4" /> Chọn hoạt động
+              <Leaf className="w-5 h-5" /> Chọn hoạt động
             </button>
           </div>
         </div>
@@ -311,8 +319,8 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
         )}
 
         {tab === "chat" && (
-          <section className="rounded-2xl bg-gradient-to-br from-[#fff4c2] to-[#ffe9f2] border-2 border-[#ffd84a] p-4 sm:p-5 space-y-2">
-            <h3 className="font-bold text-navy">Người bạn đồng hành AI</h3>
+          <section className="rounded-2xl bg-gradient-to-br from-[#fff0f6] via-[#fbf7ff] to-[#eef6ff] border-2 border-[#f3b0d0] shadow-[0_5px_0_#f6cfe2] p-4 sm:p-5 space-y-2">
+            <h3 className="text-lg font-black bg-gradient-to-r from-[#c2479a] to-[#7650d8] bg-clip-text text-transparent">💗 Người bạn đồng hành AI</h3>
             <p className="text-sm text-muted">Bạn có thể kể, hỏi, hoặc chỉ cần có người nghe. Bạn có thể dừng lại bất cứ lúc nào.</p>
             <Companion
               grade={grade}
