@@ -221,7 +221,7 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
 
       {/* CÂY + CHECK-IN cùng một khu vực */}
       {/* Điện thoại: cây → check-in → giai đoạn; máy tính: cây và giai đoạn bên trái, check-in bên phải */}
-      <section className="rounded-3xl bg-sun-card border border-sun-line p-4 sm:p-6 grid lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_1fr] gap-5 lg:gap-x-7 items-start">
+      <section className="rounded-3xl bg-gradient-to-br from-[#fff8d6] via-[#f3ffe6] to-[#e6f6ff] border-2 border-[#e9df8e] shadow-[0_6px_0_#efe6a8] p-4 sm:p-6 grid lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_1fr] gap-5 lg:gap-x-7 items-start">
         <div className="space-y-3 lg:col-start-1 lg:row-start-1">
           <div ref={treeRef} className="scroll-mt-24 rounded-2xl overflow-hidden shadow-[0_10px_30px_-18px_rgba(85,123,76,0.6)]">
             <Tree stage={stage} form={form} wilt={state.wilt} decor={decor} pulse={pulse} />
@@ -311,7 +311,7 @@ const MoodTrackerInner: React.FC<Props & { onLock?: () => void }> = ({ userId = 
         )}
 
         {tab === "chat" && (
-          <section className="rounded-2xl bg-sun-card border border-sun-line p-4 sm:p-5 space-y-2">
+          <section className="rounded-2xl bg-gradient-to-br from-[#fff4c2] to-[#ffe9f2] border-2 border-[#ffd84a] p-4 sm:p-5 space-y-2">
             <h3 className="font-bold text-navy">Người bạn đồng hành AI</h3>
             <p className="text-sm text-muted">Bạn có thể kể, hỏi, hoặc chỉ cần có người nghe. Bạn có thể dừng lại bất cứ lúc nào.</p>
             <Companion
