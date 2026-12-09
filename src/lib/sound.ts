@@ -166,3 +166,106 @@ export function stopMusic() {
   }
   master = null;
 }
+
+// ---------- Nhạc chúc mừng (khi bắn pháo hoa / nhận giấy khen) ----------
+// Giai điệu kèn tự soạn (không lấy từ bài hát nào), phát 1 lần rồi tự dừng.
+// short: ~4 giây cho lời chúc nhỏ; long: ~9 giây cho giấy khen. Trả về hàm dừng nhạc.
+const F: Record<string, number> = {
+  G3: 196, C4: 261.63, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5,
+};
+// [nốt, số phách bắt đầu, độ dài phách]
+const FANFARE_SHORT: [string, number, number][] = [
+  ["G4", 0, 0.33], ["G4", 0.33, 0.33], ["G4", 0.66, 0.33], ["C5", 1, 1.5],
+  ["E5", 2.5, 0.5], ["D5", 3, 0.5], ["E5", 3.5, 0.5], ["G5", 4, 2],
+];
+const FANFARE_LONG: [string, number, number][] = [
+  ...FANFARE_SHORT,
+  ["A5", 6, 0.5], ["G5", 6.5, 0.5], ["E5", 7, 0.5], ["C5", 7.5, 0.5],
+  ["D5", 8, 0.75], ["E5", 8.75, 0.25], ["F5", 9, 0.5], ["E5", 9.5, 0.5], ["D5", 10, 1],
+  ["G4", 11, 0.33], ["C5", 11.33, 0.33], ["E5", 11.66, 0.33], ["G5", 12, 0.5], ["A5", 12.5, 0.5], ["C6", 13, 3],
+];
+// Hợp âm đệm theo phách: [phách, các nốt]
+const PADS_SHORT: [number, string[]][] = [[1, ["C4", "E4", "G4"]], [4, ["C4", "E4", "G4"]]];
+const PADS_LONG: [number, string[]][] = [...PADS_SHORT, [6, ["F4", "A4", "C5"]], [8, ["G3", "B4", "D5"]], [11, ["G3", "B4", "F4"]], [13, ["C4", "E4", "G4"]]];
+
+let fanfareGain: GainNode | null = null;
+
+export function playFanfare(long = false): () => void {
+  const ac = audio();
+  if (!ac) return () => {};
+  stopFanfare();
+  const beat = 60 / 132;
+  const t0 = ac.currentTime + 0.05;
+  const out = ac.createGain();
+  out.gain.value = 0.9;
+  // Lọc bớt tiếng chói cho giống kèn đồng
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 2600;
+  lp.connect(out).connect(ac.destination);
+  fanfareGain = out;
+
+  const brass = (freq: number, at: number, dur: number) => {
+    [0, 4].forEach((detune) => {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(freq, at);
+      o.detune.value = detune;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.05, at + 0.03);
+      g.gain.setValueAtTime(0.05, at + Math.max(0.04, dur - 0.08));
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g).connect(lp);
+      o.start(at);
+      o.stop(at + dur + 0.02);
+    });
+  };
+  const notes = long ? FANFARE_LONG : FANFARE_SHORT;
+  notes.forEach(([n, b, d]) => brass(F[n], t0 + b * beat, d * beat * 0.95));
+  (long ? PADS_LONG : PADS_SHORT).forEach(([b, chord]) =>
+    chord.forEach((n) => note(ac, F[n], t0 + b * beat, beat * 2.4, "triangle", 0.05, out))
+  );
+  // Trống: tiếng "bùm" trầm ở các phách chính
+  const lastBeat = long ? 16 : 6;
+  for (let b = 1; b < lastBeat; b += 1) note(ac, 70, t0 + b * beat, 0.25, "sine", b % 2 ? 0.18 : 0.1, out);
+  // Chuông lấp lánh ở cuối
+  const endAt = t0 + (lastBeat - 2) * beat;
+  [1567.98, 2093, 2637, 3136].forEach((f, i) => note(ac, f, endAt + i * 0.08, 0.5, "sine", 0.035, out));
+
+  return stopFanfare;
+}
+
+export function stopFanfare() {
+  if (fanfareGain && ctx) {
+    const g = fanfareGain;
+    try {
+      g.gain.cancelScheduledValues(ctx.currentTime);
+      g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+      window.setTimeout(() => g.disconnect(), 400);
+    } catch {}
+  }
+  fanfareGain = null;
+}
+
+/** Tiếng "bụp" nhỏ khi pháo hoa nổ */
+export function playPop() {
+  const ac = audio();
+  if (!ac) return;
+  const t = ac.currentTime;
+  const len = Math.floor(ac.sampleRate * 0.25);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const f = ac.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = 900 + Math.random() * 700;
+  const g = ac.createGain();
+  g.gain.value = 0.12;
+  src.connect(f).connect(g).connect(ac.destination);
+  src.start(t);
+}
