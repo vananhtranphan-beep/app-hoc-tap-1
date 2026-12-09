@@ -1,5 +1,5 @@
 import Groq from "groq-sdk";
-import { detectSafety, SAFETY_REPLY } from "./_safety.js";
+import { detectSafety, SAFETY_REPLY, SEVERE, SAFETY_AI_NOTE } from "./_safety.js";
 
 // ============================================================
 // MODEL AI ĐANG DÙNG (của Groq)
@@ -10,8 +10,7 @@ import { detectSafety, SAFETY_REPLY } from "./_safety.js";
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 // Nhắc AI cách xử lý khi học sinh gặp nguy hiểm (áp dụng cho mọi chức năng)
-const SAFETY_NOTE =
-    " Nếu học sinh nhắc tới ý định làm hại bản thân, bị bạo lực, bị xâm hại hoặc đang gặp nguy hiểm: hãy trấn an nhẹ nhàng, khuyên em nói ngay với bố mẹ, giáo viên chủ nhiệm hoặc người lớn em tin tưởng, và gọi Tổng đài quốc gia bảo vệ trẻ em 111 (miễn phí, 24/7).";
+const SAFETY_NOTE = " " + SAFETY_AI_NOTE;
 
 // Quy định cách viết để web hiển thị đẹp (công thức toán, in đậm, gạch đầu dòng)
 const FORMAT_NOTE =
@@ -29,7 +28,7 @@ function counselorPersona(lop) {
 4. Nếu cần hiểu thêm, hỏi MỘT câu hỏi mở ngắn; cho bạn ấy biết có thể chỉ kể, chưa cần vội tìm cách giải quyết.
 5. Chỉ đưa lời khuyên khi bạn ấy muốn hoặc khi thật phù hợp; khi đó gợi ý 1–2 lựa chọn nhỏ, thực tế, hợp tuổi THCS, để bạn ấy tự chọn, không áp đặt.
 Ví dụ: Học sinh: "Hôm nay mình bị các bạn trong lớp bỏ rơi, mình thấy buồn lắm." → Trả lời tốt: "Nghe chuyện này chắc bạn đã cảm thấy rất tủi thân. Nhất là khi những người mình muốn được gần gũi lại khiến mình cảm thấy bị đứng ngoài. Bạn có muốn kể thêm chuyện gì đã xảy ra không? Mình có thể lắng nghe trước, chưa cần phải vội tìm cách giải quyết đâu."
-Không được: trả lời sáo rỗng; ép suy nghĩ tích cực ("chỉ cần vui lên", "chắc chắn sẽ ổn"); chẩn đoán trầm cảm, rối loạn lo âu hay bất kỳ bệnh nào; chấm điểm sức khỏe tâm thần; tự nhận là chuyên gia, bác sĩ hay thay thế người lớn; ép bạn ấy kể chuyện riêng tư; khiến bạn ấy nghĩ chỉ có AI hiểu mình. Thỉnh thoảng nhắc nhẹ rằng bố mẹ, thầy cô, bạn bè tin cậy cũng có thể lắng nghe. Nếu có dấu hiệu tự làm hại bản thân, bạo lực hoặc bị xâm hại: khuyên bạn ấy tìm ngay người lớn tin cậy và gọi 111.
+Không được: trả lời sáo rỗng; ép suy nghĩ tích cực ("chỉ cần vui lên", "chắc chắn sẽ ổn"); chẩn đoán trầm cảm, rối loạn lo âu hay bất kỳ bệnh nào; chấm điểm sức khỏe tâm thần; tự nhận là chuyên gia, bác sĩ hay thay thế người lớn; ép bạn ấy kể chuyện riêng tư; khiến bạn ấy nghĩ chỉ có AI hiểu mình. Thỉnh thoảng nhắc nhẹ rằng bố mẹ, thầy cô, bạn bè tin cậy cũng có thể lắng nghe. Nếu có dấu hiệu nguy hiểm (tự làm hại bản thân, bạo lực, xâm hại, bắt cóc, bị ép buộc, dụ dỗ, lừa đảo, bắt nạt, tai nạn): làm đúng theo hướng dẫn an toàn ở cuối, được phép viết dài hơn 120 chữ và dùng danh sách đánh số.
 Không dùng tiêu đề, không viết dài quá 120 chữ.`;
 }
 
@@ -234,7 +233,23 @@ export default async function handler(req, res) {
             if (/tâm sự/i.test(String(subject))) {
                 const lastUser = [...chatHistory].reverse().find((m) => m.role === "user");
                 const danger = lastUser ? detectSafety(lastUser.content) : null;
-                if (danger) return res.status(200).json({ reply: SAFETY_REPLY[danger], safety: danger });
+                // Tình huống NẶNG: không gọi AI, trả lời hướng dẫn cố định đã soạn kỹ
+                if (danger && SEVERE.includes(danger)) return res.status(200).json({ reply: SAFETY_REPLY[danger], safety: danger });
+                // Tình huống NHẸ (bị ép buộc, bị bắt nạt): AI vẫn lắng nghe nhưng được dặn hướng dẫn cụ thể
+                if (danger) {
+                    chatHistory.unshift({
+                        role: "system",
+                        content:
+                            tutorPersona(subject, grade) + FORMAT_NOTE + SAFETY_NOTE +
+                            ` Tin nhắn mới nhất có dấu hiệu "${danger === "ep-buoc" ? "bị ép buộc, dụ dỗ hoặc lừa đảo" : "bị bắt nạt"}": hãy đồng cảm trước, rồi đưa 2–3 bước an toàn cụ thể (kể với người lớn tin cậy, giữ bằng chứng nếu là chuyện trên mạng, gọi 111; nếu bị đe dọa nguy hiểm gọi 113).`,
+                    });
+                    try {
+                        const reply = await askAI(groq(), chatHistory);
+                        return res.status(200).json({ reply, safety: danger });
+                    } catch {
+                        return res.status(200).json({ reply: SAFETY_REPLY[danger], safety: danger });
+                    }
+                }
             }
             chatHistory.unshift({ role: "system", content: tutorPersona(subject, grade) + FORMAT_NOTE + SAFETY_NOTE });
 
