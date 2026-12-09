@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Download, X } from "lucide-react";
-import { playChest } from "../lib/sound";
+import { playFanfare, playPop, stopFanfare } from "../lib/sound";
 
 // ============================================================
 // BẮN PHÁO HOA CHÚC MỪNG (dùng chung cho cả web)
@@ -44,7 +44,7 @@ interface Particle {
 }
 
 /** Pháo hoa toàn màn hình (không chặn bấm chuột) */
-export const Fireworks: React.FC<{ duration?: number }> = ({ duration = 5000 }) => {
+export const Fireworks: React.FC<{ duration?: number; sound?: boolean }> = ({ duration = 5000, sound = true }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -80,7 +80,15 @@ export const Fireworks: React.FC<{ duration?: number }> = ({ duration = 5000 }) 
         targetY: H() * (0.12 + Math.random() * 0.35),
       });
     };
+    let lastPop = 0;
     const burst = (x: number, y: number, color: string) => {
+      // Tiếng nổ nhỏ (giới hạn để không ồn khi nhiều quả nổ cùng lúc)
+      if (sound && performance.now() - lastPop > 180) {
+        lastPop = performance.now();
+        try {
+          playPop();
+        } catch {}
+      }
       const n = reduce ? 30 : 70;
       const second = pick();
       for (let i = 0; i < n; i++) {
@@ -168,7 +176,7 @@ export const Fireworks: React.FC<{ duration?: number }> = ({ duration = 5000 }) 
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
-  }, [duration]);
+  }, [duration, sound]);
 
   return <canvas ref={ref} aria-hidden className="fixed inset-0 w-screen h-screen pointer-events-none z-[120]" />;
 };
@@ -275,8 +283,9 @@ export const Celebration: React.FC<Props> = ({ data, onClose: onCloseProp }) => 
   const onClose = React.useCallback(() => closeRef.current(), []);
   useEffect(() => {
     if (!data) return;
+    // Nhạc chúc mừng: bản dài cho giấy khen, bản ngắn cho lời chúc; đóng hộp là tắt nhạc
     try {
-      playChest();
+      playFanfare(Boolean(data.certificate));
     } catch {}
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -285,6 +294,7 @@ export const Celebration: React.FC<Props> = ({ data, onClose: onCloseProp }) => 
     return () => {
       window.removeEventListener("keydown", onKey);
       if (t) clearTimeout(t);
+      stopFanfare();
     };
   }, [data, onClose]);
 
