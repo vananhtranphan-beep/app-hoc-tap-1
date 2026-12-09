@@ -6,6 +6,7 @@ import { QuestState, QuizQuestion, finishRun, loadQuest, nodeStatus, rememberSee
 import { QuestMap, spotsFor } from "./QuestMap";
 import { QuizRunner } from "./QuizRunner";
 import { resetPart } from "../../lib/reset";
+import { Celebration, CelebrationData } from "../Celebration";
 
 // ============================================================
 // BẢN ĐỒ CHINH PHỤC TRI THỨC – MÔN TOÁN
@@ -17,6 +18,8 @@ import { resetPart } from "../../lib/reset";
 interface Props {
   userId?: string;
   grade?: string;
+  /** Tên hiển thị trên giấy khen (biệt danh) */
+  studentName?: string;
   onAskTutor: (question: string) => void;
 }
 
@@ -53,7 +56,8 @@ const Chest: React.FC = () => (
   </svg>
 );
 
-export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8", onAskTutor }) => {
+export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8", studentName, onAskTutor }) => {
+  const [party, setParty] = useState<CelebrationData | null>(null);
   const [state, setState] = useState<QuestState>(() => loadQuest(userId));
   const [g, setG] = useState<string>(() => state.grade || grade);
   const data = gradeData(g);
@@ -143,6 +147,47 @@ export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8
     setState(next);
     setResult({ chapterId: run.chapterId, score, total, level: run.level, nextLevel: after.level, firstDone: after.done && !before?.done, wrongs: after.wrongs, review: run.review });
     if ((after.done && !before?.done) || (total && score / total >= 0.8)) setTimeout(playChest, 350);
+
+    // Bắn pháo hoa: hoàn thành chương mới; chinh phục trọn bản đồ một lớp thì tặng giấy khen
+    if (after.done && !before?.done) {
+      const gd = gradeData(run.grade);
+      const allDoneGrade = (nodes: QuestState["nodes"], list: MathChapter[]) => list.every((c) => nodes[c.id]?.done);
+      const ch = chapterById(run.chapterId);
+      const name = (studentName || "").trim() || "Nhà thám hiểm nhí";
+      const everything = MATH_GRADES.every((x) => allDoneGrade(next.nodes, x.chapters));
+      if (everything) {
+        setTimeout(
+          () =>
+            setParty({
+              title: "Chinh phục toàn bộ bản đồ!",
+              message: "Bạn đã đi hết mọi vùng đất Toán 6, 7, 8, 9. Một hành trình thật đáng tự hào! 🌟",
+              certificate: { name, title: "ĐẠI KIỆN TƯỚNG CHINH PHỤC TOÁN THCS", reason: `Đã chinh phục toàn bộ ${MATH_GRADES.reduce((n, x) => n + x.chapters.length, 0)} chương của 4 vùng đất Toán 6, 7, 8 và 9.` },
+            }),
+          600
+        );
+      } else if (allDoneGrade(next.nodes, gd.chapters)) {
+        setTimeout(
+          () =>
+            setParty({
+              title: `Chinh phục xong bản đồ Toán ${gd.grade}!`,
+              message: "Bạn đã cắm cờ ở mọi điểm đến của vùng đất này. Kiên trì quá đi! 🚩",
+              certificate: { name, title: `NHÀ CHINH PHỤC TOÁN ${gd.grade}`, reason: `Đã chinh phục toàn bộ ${gd.chapters.length} chương của vùng đất "${gd.land}" trên Bản đồ chinh phục tri thức.` },
+            }),
+          600
+        );
+      } else {
+        const left = gd.chapters.filter((c) => !next.nodes[c.id]?.done).length;
+        setTimeout(
+          () =>
+            setParty({
+              emoji: "🚩",
+              title: "Cắm cờ thành công!",
+              message: `Bạn vừa chinh phục ${ch ? `${ch.no}: ${ch.title}` : "một chương mới"}. Còn ${left} chương nữa là xong bản đồ Toán ${gd.grade}, cố lên nhé!`,
+            }),
+          600
+        );
+      }
+    }
     setShowRun(false);
     setTimeout(() => document.getElementById("quest-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
@@ -206,7 +251,7 @@ export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8
       </div>
 
       {/* Tiến độ */}
-      <section className="rounded-2xl bg-white border border-sky-line p-4 sm:p-5">
+      <section className="rounded-2xl bg-gradient-to-br from-[#e1efff] via-[#f3f0ff] to-[#fff3e0] border-2 border-[#b9d4ff] shadow-[0_5px_0_#cfdaf5] p-4 sm:p-5">
         <h3 className="font-bold text-navy flex items-center gap-2 mb-3">
           <Trophy className="w-5 h-5 text-grape" /> Tiến độ của bạn
         </h3>
@@ -380,7 +425,7 @@ export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8
 
       {/* Kết quả lượt vừa làm */}
       {result && resultChapter && (
-        <section id="quest-result" className="rounded-2xl bg-white border border-sky-line p-5 sm:p-6 space-y-4 text-center scroll-mt-24 animate-rise">
+        <section id="quest-result" className="rounded-2xl bg-gradient-to-b from-[#fff4c2] via-[#fffaf0] to-[#eaf4ff] border-2 border-[#ffd84a] shadow-[0_5px_0_#f5d77a] p-5 sm:p-6 space-y-4 text-center scroll-mt-24 animate-rise">
           {(result.firstDone || ratio >= 0.8) && <Chest />}
           <div>
             <div className="text-xs font-bold text-grape uppercase tracking-wide">
@@ -452,6 +497,7 @@ export const KnowledgeQuest: React.FC<Props> = ({ userId = "default", grade = "8
         />
       )}
 
+      <Celebration data={party} onClose={() => setParty(null)} />
     </div>
   );
 };

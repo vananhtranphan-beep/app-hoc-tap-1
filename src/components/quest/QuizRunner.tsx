@@ -33,7 +33,7 @@ export const QuizRunner: React.FC<Props> = ({ run, chapter, onPick, onGo, onRepo
   const level = LEVELS.find((l) => l.id === run.level);
 
   return (
-    <section id="quest-runner" className="rounded-2xl bg-white border border-sky-line p-4 sm:p-6 space-y-5 scroll-mt-24 animate-rise">
+    <section id="quest-runner" className="rounded-2xl bg-gradient-to-br from-[#eef6ff] via-[#fbf9ff] to-[#f3eaff] border-2 border-[#b9d4ff] shadow-[0_5px_0_#cfdaf5] p-4 sm:p-6 space-y-5 scroll-mt-24 animate-rise">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs font-bold text-grape uppercase tracking-wide">
