@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Phone, Users, MessageSquare, Copy, Check, ShieldAlert, Lightbulb } from "lucide-react";
+import { Users, MessageSquare, Copy, Check, ShieldAlert, Lightbulb } from "lucide-react";
 import { HOTLINES, HOTLINE_FOCUS, SAFETY_LABELS, SAFETY_STEPS, SafetyCategory } from "../../lib/safety";
 
 // Tin nhắn soạn sẵn để nhờ người lớn lắng nghe (em có thể sửa trước khi gửi)
@@ -64,36 +64,26 @@ export const SupportPanel: React.FC<{ urgent?: boolean; message?: string; catego
         </ol>
       </div>
 
-      {/* Số điện thoại: bấm là gọi được trên điện thoại */}
-      <div className="space-y-2">
-        <div className="text-sm font-black text-navy">📞 Bấm để gọi (tất cả đều miễn phí)</div>
-        <div className="grid sm:grid-cols-2 gap-2">
+      {/* Số điện thoại cần nhớ: chỉ giới thiệu (web không thực hiện cuộc gọi) */}
+      <div className="p-3.5 rounded-xl bg-white/85 border border-white space-y-2">
+        <div className="text-sm font-black text-navy">📞 Số điện thoại cần nhớ (gọi miễn phí bằng điện thoại)</div>
+        <ul className="space-y-1.5">
           {[...HOTLINES].sort((a, b) => (focus.includes(b.number) ? 1 : 0) - (focus.includes(a.number) ? 1 : 0)).map((h) => {
             const on = focus.includes(h.number);
             return (
-              <a
-                key={h.number}
-                href={`tel:${h.number}`}
-                className={`min-h-16 px-3 py-2 rounded-xl flex items-center gap-3 transition border-2 ${
-                  on ? `bg-gradient-to-r ${HOTLINE_STYLE[h.number]} text-white border-transparent shadow-md hover:brightness-105` : "bg-white border-[#e5e7eb] hover:border-[#fda4af] text-navy"
-                }`}
-              >
-                <span className={`w-12 h-12 rounded-full flex items-center justify-center font-black text-base shrink-0 ${on ? "bg-white text-[#be123c]" : `bg-gradient-to-br ${HOTLINE_STYLE[h.number]} text-white`}`}>
-                  {h.number}
+              <li key={h.number} className="flex items-baseline gap-2 text-sm leading-snug">
+                <span className={`inline-block min-w-[3.2rem] text-center px-1.5 py-0.5 rounded-md font-black text-white bg-gradient-to-r ${HOTLINE_STYLE[h.number]}`}>{h.number}</span>
+                <span className={on ? "text-navy" : "text-ink"}>
+                  <b>{h.name}</b>: {h.note}
                 </span>
-                <span className="min-w-0 leading-tight">
-                  <span className="block text-sm font-black">{h.name}</span>
-                  <span className={`block text-xs ${on ? "text-white/90" : "text-muted"}`}>{h.note}</span>
-                </span>
-                <Phone className={`w-5 h-5 ml-auto shrink-0 ${on ? "text-white" : "text-[#e11d48]"}`} />
-              </a>
+              </li>
             );
           })}
-        </div>
-        <p className="text-xs text-ink flex items-start gap-1.5">
+        </ul>
+        <p className="text-xs text-muted flex items-start gap-1.5 pt-1">
           <Lightbulb className="w-4 h-4 text-[#d9a400] shrink-0" />
           <span>
-            Khi gọi, nói rõ: <b>bạn tên gì, đang ở đâu (địa chỉ, gần chỗ nào), chuyện gì đang xảy ra</b>. Giữ máy và làm theo hướng dẫn. Nếu không nói được, hãy nhắn tin cho bố mẹ hoặc chạy tới chỗ đông người.
+            Khi gọi, nói rõ: <b>bạn tên gì, đang ở đâu, chuyện gì đang xảy ra</b>. Nếu không gọi được, hãy nhắn tin cho bố mẹ hoặc chạy tới chỗ đông người.
           </span>
         </p>
       </div>
