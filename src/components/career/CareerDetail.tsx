@@ -1,8 +1,8 @@
 import React from "react";
-import { Bookmark, BookmarkCheck, Columns3, Bot, FlaskConical, ArrowLeft, Lightbulb } from "lucide-react";
-import { Career, RIASEC, sameField } from "../../data/careerData";
-import { CareerState, LEVEL_LABEL, Suggestion } from "../../lib/career";
-import { Card, CodeBadge, GhostBtn, PrimaryBtn, SourceTag } from "./ui";
+import { Bookmark, BookmarkCheck, Columns3, Bot, FlaskConical, ArrowLeft } from "lucide-react";
+import { Career, sameField } from "../../data/careerData";
+import { CareerState, Suggestion } from "../../lib/career";
+import { Card, CodeBadge, GhostBtn, PrimaryBtn } from "./ui";
 import { ExperiencePanel } from "./ExperiencePanel";
 
 // ============================================================
@@ -73,9 +73,9 @@ export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, ha
           <GhostBtn onClick={() => onToggleCompare(c.id)} aria-pressed={comparing} disabled={!comparing && state.compare.length >= 3}>
             <Columns3 className="w-4 h-4" /> {comparing ? "Bỏ so sánh" : "Thêm vào so sánh"}
           </GhostBtn>
-          <GhostBtn onClick={toActivity}>
-            <FlaskConical className="w-4 h-4" /> Thử hoạt động
-          </GhostBtn>
+          <button onClick={toActivity} className="btn-3d btn-mint min-h-11 px-4 rounded-xl font-black text-sm inline-flex items-center gap-2 cursor-pointer">
+            <FlaskConical className="w-4 h-4" /> Trải nghiệm nghề
+          </button>
           <GhostBtn onClick={() => onAskAI(c)}>
             <Bot className="w-4 h-4" /> Hỏi AI về nghề này
           </GhostBtn>
@@ -83,32 +83,8 @@ export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, ha
         {!comparing && state.compare.length >= 3 && <p className="text-xs text-muted">Bạn đã chọn đủ 3 nghề để so sánh.</p>}
       </Card>
 
-      {/* Vì sao gợi ý */}
-      <Card className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-extrabold text-navy flex items-center gap-1.5">
-            <Lightbulb className="w-4 h-4 text-clay-deep" /> Nghề này có hợp với bạn không?
-          </h3>
-          <SourceTag kind="web" />
-        </div>
-        {!hasQuiz ? (
-          <p className="text-sm text-muted">Bạn chưa làm phiếu tự đánh giá, nên web chưa so được nghề này với bạn.</p>
-        ) : suggestion ? (
-          <>
-            <p className="text-sm font-bold text-clay-deep">{LEVEL_LABEL[suggestion.level]}</p>
-            <ul className="text-sm text-ink list-disc pl-5 space-y-1">
-              {suggestion.reasons.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="text-sm text-ink">
-            Nhóm của nghề này ({c.codes.map((x) => RIASEC[x].name).join(", ")}) chưa nằm trong 3 nhóm cao của bạn, nên web không xếp vào danh sách gợi ý. Bạn vẫn
-            hoàn toàn có thể tìm hiểu nếu thấy thích.
-          </p>
-        )}
-      </Card>
+      {/* Hoạt động trải nghiệm: đặt ngay dưới phần giới thiệu nghề cho nổi bật */}
+      <ExperiencePanel career={c} state={state} update={update} onMoreCareers={onMoreCareers} />
 
       {c.profile && (
         <div className="grid md:grid-cols-2 gap-4">
@@ -122,8 +98,6 @@ export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, ha
           </Card>
         </div>
       )}
-
-      <ExperiencePanel career={c} state={state} update={update} onMoreCareers={onMoreCareers} />
 
       {related.length > 0 && (
         <Card className="space-y-2">
