@@ -5,7 +5,7 @@ import { MAX_CHECKINS_PER_DAY } from "../../lib/mood";
 
 // ============================================================
 // CHECK-IN NGAY DƯỚI CÂY
-// Chọn thời tiết bên trong (bắt buộc chọn 1 hoặc tự gọi tên) → bấm Check-in → cây đổi ngay.
+// Chọn đúng 1 thời tiết bên trong (bấm ô khác sẽ đổi sang ô đó; hoặc tự gọi tên) → bấm Check-in → cây đổi ngay.
 // Điều góp phần, điều muốn làm, ghi chú: không bắt buộc (mở "Thêm chi tiết").
 // Tối đa 5 lần mỗi ngày, báo trước cho em biết.
 // ============================================================
@@ -34,6 +34,16 @@ const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.Rea
     {children}
   </button>
 );
+
+// Mỗi ô thời tiết một màu riêng cho tươi, ô đang chọn đậm màu hơn
+const WEATHER_TINT: Record<string, { off: string; on: string }> = {
+  nang: { off: "bg-[#fff4c2] border-[#ffd84a]", on: "bg-[#ffc93c] border-[#d9a400] text-[#4a3600]" },
+  may: { off: "bg-[#e8f1fb] border-[#b9d0ea]", on: "bg-[#7aa7d9] border-[#4f7fb5] text-white" },
+  mua: { off: "bg-[#e3ecff] border-[#a9c0f5]", on: "bg-[#4a6fd1] border-[#3554a8] text-white" },
+  gio: { off: "bg-[#e0f7f4] border-[#8fdccf]", on: "bg-[#17977f] border-[#10796a] text-white" },
+  sam: { off: "bg-[#efe6ff] border-[#c4aef5]", on: "bg-[#7650d8] border-[#5a37b5] text-white" },
+  cauvong: { off: "bg-gradient-to-br from-[#ffe3ec] via-[#fff6d6] to-[#e1f5ff] border-[#ffb3c7]", on: "bg-gradient-to-br from-[#ff70a6] via-[#ffb347] to-[#4cc9f0] border-[#e0559a] text-white" },
+};
 
 export const CheckIn: React.FC<Props> = ({ remaining, isGuest, onSave }) => {
   const [weathers, setWeathers] = useState<string[]>([]);
@@ -75,19 +85,28 @@ export const CheckIn: React.FC<Props> = ({ remaining, isGuest, onSave }) => {
       ) : (
         <>
           <p className="hidden sm:block text-xs text-muted">
-            Chọn một hoặc nhiều, cây sẽ đổi ngay. Mỗi ngày check-in tối đa {MAX_CHECKINS_PER_DAY} lần{used > 0 ? ` (bạn đã check-in ${used} lần hôm nay)` : ""}. Đây chỉ là cách diễn đạt, không phải bài kiểm tra.
+            Chọn một ô thời tiết gần nhất với bạn, cây sẽ đổi ngay. Mỗi ngày check-in tối đa {MAX_CHECKINS_PER_DAY} lần{used > 0 ? ` (bạn đã check-in ${used} lần hôm nay)` : ""}. Đây chỉ là cách diễn đạt, không phải bài kiểm tra.
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Thời tiết bên trong">
             {WEATHERS.map((w) => {
               const on = weathers.includes(w.id);
               return (
-                <Chip key={w.id} active={on} onClick={() => toggle(weathers, setWeathers, w.id)} className="min-h-[3.75rem] sm:min-h-[4.5rem] p-2 sm:p-2.5 flex flex-col items-center justify-center text-center gap-0.5">
+                <button
+                  key={w.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setWeathers(on ? [] : [w.id])}
+                  className={`min-h-[3.75rem] sm:min-h-[4.5rem] p-2 sm:p-2.5 rounded-xl border-2 flex flex-col items-center justify-center text-center gap-0.5 transition cursor-pointer ${
+                    on ? `${WEATHER_TINT[w.id]?.on || "bg-navy border-navy text-cream"} scale-[1.03] shadow-lg` : `${WEATHER_TINT[w.id]?.off || "bg-white border-sun-line"} text-ink hover:-translate-y-0.5 ${weathers.length ? "opacity-70 hover:opacity-100" : ""}`
+                  }`}
+                >
                   <span className="text-2xl leading-none" aria-hidden>
                     {w.emoji}
                   </span>
                   <span className="text-[13px] font-bold leading-tight">{w.label}</span>
-                  <span className={`hidden sm:block text-[11px] leading-tight ${on ? "text-mist/80" : "text-muted"}`}>{w.hint}</span>
-                </Chip>
+                  <span className={`hidden sm:block text-[11px] leading-tight ${on ? "opacity-90" : "text-muted"}`}>{w.hint}</span>
+                </button>
               );
             })}
           </div>
@@ -151,7 +170,7 @@ export const CheckIn: React.FC<Props> = ({ remaining, isGuest, onSave }) => {
               <Check className="w-4 h-4" /> Check-in
             </button>
           </div>
-          {!canSave && <p className="text-xs text-muted text-center">Chọn ít nhất một thời tiết hoặc tự gọi tên cảm xúc để check-in.</p>}
+          {!canSave && <p className="text-xs text-muted text-center">Chọn một thời tiết hoặc tự gọi tên cảm xúc để check-in.</p>}
         </>
       )}
     </section>
