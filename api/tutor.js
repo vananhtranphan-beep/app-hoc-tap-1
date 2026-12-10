@@ -10,7 +10,7 @@ import { detectSafety, SAFETY_REPLY, SEVERE, SAFETY_AI_NOTE } from "./_safety.js
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 // Nhắc AI cách xử lý khi học sinh gặp nguy hiểm (áp dụng cho mọi chức năng)
-const SAFETY_NOTE = " " + SAFETY_AI_NOTE;
+const SAFETY_NOTE = " " + SAFETY_AI_NOTE + " Viết đúng chính tả tiếng Việt, đặc biệt tên các số khẩn cấp: Công an 113, Cứu hỏa 114, Cấp cứu 115, Tổng đài 111.";
 
 // Quy định cách viết để web hiển thị đẹp (công thức toán, in đậm, gạch đầu dòng)
 const FORMAT_NOTE =
@@ -65,6 +65,16 @@ Cách trò chuyện:
 export const config = { maxDuration: 60 };
 
 // Gọi AI và lấy câu trả lời dạng chữ
+// Sửa các lỗi chính tả AI hay gõ sai ở tên cơ quan, số khẩn cấp (VD "Cơ an 113" → "Công an 113")
+function fixVietnamese(text) {
+    return String(text || "")
+        .replace(/\bC[ơo]\s?an\b/g, "Công an")
+        .replace(/\bc[ơo]\s?an\b(?=\s*(113|phường|xã|khu vực|địa phương))/g, "công an")
+        .replace(/\bCông\s+An\b/g, "Công an")
+        .replace(/\bCứu\s?hoả\b/g, "Cứu hỏa")
+        .replace(/\bCấp\s?cưú\b/g, "Cấp cứu");
+}
+
 async function askAI(groq, messages, temperature = 0.7) {
     const options = {
         model: MODEL,
@@ -80,7 +90,7 @@ async function askAI(groq, messages, temperature = 0.7) {
     const completion = await groq.chat.completions.create(options);
     let text = completion.choices?.[0]?.message?.content || "";
     text = text.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); // bỏ phần suy nghĩ nếu model trả kèm
-    return text || "Xin lỗi, AI chưa trả lời được. Em thử lại sau nhé!";
+    return fixVietnamese(text) || "Xin lỗi, AI chưa trả lời được. Em thử lại sau nhé!";
 }
 
 // ============================================================
