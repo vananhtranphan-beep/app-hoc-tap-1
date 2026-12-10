@@ -109,11 +109,8 @@ export const CareerGuidanceView: React.FC<Props> = ({ userId = "default", grade 
     go("catalog");
   };
   const nameOf = (id: string) => careerById(id)?.name || "nghề này";
-  const toggleSave = (id: string) => {
-    const was = state.saved.includes(id);
-    update((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] }));
-    setToast(was ? { text: `Đã bỏ lưu "${nameOf(id)}"`, tone: "warn" } : { text: `Đã lưu "${nameOf(id)}" vào mục Nghề đã lưu 🔖`, tone: "save" });
-  };
+  // Đã bỏ chức năng lưu nghề: giữ hàm rỗng để các thành phần cũ không lỗi
+  const toggleSave = (_id: string) => {};
   const toggleCompare = (id: string) => {
     const was = state.compare.includes(id);
     if (!was && state.compare.length >= 3) {
