@@ -44,7 +44,6 @@ export const CareerHome: React.FC<Props> = ({ state, hasQuiz, onStartQuiz, onRes
 
   const shortcuts: { emoji: string; tone: Tone; label: string; onClick: () => void }[] = [
     { emoji: "📚", tone: "sky", label: `Xem tất cả ${CAREERS.length} nghề`, onClick: onOpenCatalog },
-    { emoji: "🔖", tone: "pink", label: `Nghề đã lưu (${state.saved.length})`, onClick: onOpenSaved },
     { emoji: "🎯", tone: "lilac", label: `Kế hoạch khám phá (${state.plan.length})`, onClick: onOpenPlan },
   ];
 
@@ -117,7 +116,7 @@ export const CareerHome: React.FC<Props> = ({ state, hasQuiz, onStartQuiz, onRes
       </div>
 
       {/* Lối tắt */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {shortcuts.map((s) => (
           <button
             key={s.emoji}

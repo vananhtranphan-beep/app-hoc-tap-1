@@ -1,8 +1,8 @@
 import React from "react";
-import { Bookmark, BookmarkCheck, Columns3, Bot, FlaskConical, ArrowLeft } from "lucide-react";
+import { Columns3, Bot, FlaskConical, ArrowLeft } from "lucide-react";
 import { Career, sameField } from "../../data/careerData";
 import { CareerState, Suggestion } from "../../lib/career";
-import { Card, CodeBadge, GhostBtn, PrimaryBtn } from "./ui";
+import { Card, CodeBadge, GhostBtn } from "./ui";
 import { ExperiencePanel } from "./ExperiencePanel";
 
 // ============================================================
@@ -36,7 +36,6 @@ const Block: React.FC<{ title: string; items: string[] }> = ({ title, items }) =
 );
 
 export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, hasQuiz, onBack, onOpenCareer, onToggleSave, onToggleCompare, update, onAskAI, onMoreCareers, backLabel }) => {
-  const saved = state.saved.includes(c.id);
   const comparing = state.compare.includes(c.id);
   const related = sameField(c);
   const toActivity = () => document.getElementById("trai-nghiem")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -66,10 +65,6 @@ export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, ha
           <p className="text-sm text-muted">Web chưa có mô tả cho ngành nghề này. Bạn có thể hỏi AI để tìm hiểu nghề này làm gì, cần học gì.</p>
         )}
         <div className="flex flex-wrap gap-2">
-          <PrimaryBtn onClick={() => onToggleSave(c.id)} aria-pressed={saved}>
-            {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-            {saved ? "Đã lưu" : "Lưu nghề"}
-          </PrimaryBtn>
           <GhostBtn onClick={() => onToggleCompare(c.id)} aria-pressed={comparing} disabled={!comparing && state.compare.length >= 3}>
             <Columns3 className="w-4 h-4" /> {comparing ? "Bỏ so sánh" : "Thêm vào so sánh"}
           </GhostBtn>

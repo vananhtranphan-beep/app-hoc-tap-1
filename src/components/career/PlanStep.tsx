@@ -26,7 +26,8 @@ export const PlanStep: React.FC<Props> = ({ state, update }) => {
     update((s) => ({ ...s, plan: [...s.plan, { id: newId(), text: v, done: false, createdAt: new Date().toISOString() }] }));
   };
 
-  const firstSaved = state.saved.map(careerById).filter(Boolean)[0];
+  // Gợi ý dựa trên nghề đầu tiên em đang chọn để so sánh (nếu có)
+  const firstSaved = state.compare.map(careerById).filter(Boolean)[0];
   const ideas = [
     firstSaved ? `Hỏi một người đang làm nghề ${firstSaved.name.toLowerCase()} về công việc của họ` : "Hỏi bố mẹ hoặc người thân về nghề họ đang làm",
     firstSaved ? `Thử hoạt động trải nghiệm: ${firstSaved.experience.title.toLowerCase()}` : "Thử một hoạt động trải nghiệm trong trang chi tiết nghề",

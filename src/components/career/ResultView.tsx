@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Pencil, HelpCircle, Bookmark, BookmarkCheck, Columns3, Compass, Bot, RefreshCw, FlaskConical, LayoutGrid } from "lucide-react";
+import { ArrowRight, Pencil, HelpCircle, Columns3, Compass, Bot, RefreshCw, FlaskConical, LayoutGrid } from "lucide-react";
 import { MAX_SCORE, RIASEC } from "../../data/careerData";
 import { CareerState, ChatMsg, LEVEL_LABEL, Scores, Suggestion, codeLabel, groupSuggestions, isFlat, ranks, sortedCodes, topCodes, unclearPoints } from "../../lib/career";
 import { MathMarkdown } from "../MathMarkdown";
@@ -267,7 +267,6 @@ export const ResultView: React.FC<Props> = (p) => {
                 </div>
                 <div className="grid md:grid-cols-2 gap-3">
                   {shown.map(({ career: c, reasons, level }) => {
-                    const saved = state.saved.includes(c.id);
                     const comparing = state.compare.includes(c.id);
                     return (
                       <article
@@ -313,13 +312,6 @@ export const ResultView: React.FC<Props> = (p) => {
                         <div className="mt-auto flex flex-wrap gap-2">
                           <button onClick={() => p.onOpenCareer(c.id)} className="min-h-11 px-4 rounded-xl bg-clay-deep hover:bg-clay-dark text-white font-bold text-sm inline-flex items-center gap-1.5 cursor-pointer">
                             Khám phá nghề này <ArrowRight className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => p.onToggleSave(c.id)}
-                            aria-pressed={saved}
-                            className={`min-h-11 px-3.5 rounded-xl border-2 text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer ${saved ? "bg-[#e0559a] border-[#e0559a] text-white" : "bg-[#fff0f6] border-[#ffb3d1] text-[#a3245f] hover:border-[#e0559a]"}`}
-                          >
-                            {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />} {saved ? "Đã lưu" : "Lưu"}
                           </button>
                           <button
                             onClick={() => p.onToggleCompare(c.id)}

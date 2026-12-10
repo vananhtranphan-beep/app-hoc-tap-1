@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Bookmark, BookmarkCheck, Columns3, Search, X, ArrowRight, Sparkles } from "lucide-react";
+import { Columns3, Search, X, ArrowRight, Sparkles } from "lucide-react";
 import { CAREERS, Career, RIASEC, RIASEC_ORDER, RiasecCode, careerById, mainGroups } from "../../data/careerData";
 import { CareerState } from "../../lib/career";
 import { Card, CodeBadge, GROUP_STYLE, GhostBtn, PrimaryBtn } from "./ui";
@@ -93,17 +93,15 @@ export const CatalogStep: React.FC<Props> = ({ state, recommendedIds, onOpenCare
     const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
     const nq = norm(q.trim());
     let l = CAREERS;
-    if (filter === "saved") l = l.filter((c) => state.saved.includes(c.id));
-    else if (filter === "rec") l = recommendedIds.map((id) => careerById(id)).filter(Boolean) as Career[];
-    else if (filter !== "all") l = l.filter((c) => mainGroups(c).includes(filter));
+    if (filter === "rec") l = recommendedIds.map((id) => careerById(id)).filter(Boolean) as Career[];
+    else if (filter !== "all" && filter !== "saved") l = l.filter((c) => mainGroups(c).includes(filter));
     if (nq) l = l.filter((c) => norm(`${c.name} ${c.field} ${c.profile?.name || ""} ${c.profile?.desc || ""}`).includes(nq));
     return l;
-  }, [filter, q, state.saved, recommendedIds]);
+  }, [filter, q, recommendedIds]);
 
   const filters: { id: Filter; label: string }[] = [
     ...(recommendedIds.length ? [{ id: "rec" as Filter, label: "Gợi ý cho bạn" }] : []),
     { id: "all", label: `Tất cả (${CAREERS.length})` },
-    { id: "saved", label: `Đã lưu (${state.saved.length})` },
     ...RIASEC_ORDER.map((c) => ({ id: c as Filter, label: `Nhóm ${RIASEC[c].name}` })),
   ];
 
@@ -150,12 +148,11 @@ export const CatalogStep: React.FC<Props> = ({ state, recommendedIds, onOpenCare
 
       {list.length === 0 ? (
         <Card>
-          <p className="text-sm text-muted">{filter === "saved" ? "Bạn chưa lưu nghề nào. Bấm biểu tượng dấu trang trên thẻ nghề để lưu." : "Không tìm thấy nghề phù hợp."}</p>
+          <p className="text-sm text-muted">Không tìm thấy nghề phù hợp.</p>
         </Card>
       ) : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {list.map((c) => {
-            const saved = state.saved.includes(c.id);
             const comparing = state.compare.includes(c.id);
             const rec = recommendedIds.includes(c.id);
             return (
@@ -177,15 +174,6 @@ export const CatalogStep: React.FC<Props> = ({ state, recommendedIds, onOpenCare
                     </h3>
                     <div className="text-xs text-muted">{c.field}</div>
                   </div>
-                  <button
-                    onClick={() => onToggleSave(c.id)}
-                    aria-pressed={saved}
-                    aria-label={saved ? `Bỏ lưu ${c.name}` : `Lưu ${c.name}`}
-                    title={saved ? "Bỏ lưu" : "Lưu nghề"}
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center border-2 shrink-0 cursor-pointer ${saved ? "bg-[#e0559a] text-white border-[#e0559a]" : "bg-[#fff0f6] border-[#ffb3d1] text-[#e0559a] hover:border-[#e0559a]"}`}
-                  >
-                    {saved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-                  </button>
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                   {c.codes.map((x) => (
