@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Pencil, HelpCircle, Columns3, Compass, Bot, RefreshCw, FlaskConical, LayoutGrid } from "lucide-react";
-import { MAX_SCORE, RIASEC } from "../../data/careerData";
+import { MAX_SCORE, RIASEC, lowerFirst } from "../../data/careerData";
 import { CareerState, ChatMsg, LEVEL_LABEL, Scores, Suggestion, codeLabel, groupSuggestions, isFlat, ranks, sortedCodes, topCodes, unclearPoints } from "../../lib/career";
 import { MathMarkdown } from "../MathMarkdown";
 import { CodeBadge, GROUP_STYLE, SourceTag } from "./ui";
@@ -294,7 +294,7 @@ export const ResultView: React.FC<Props> = (p) => {
                         </div>
                         {c.profile && (
                           <p className="text-sm text-ink">
-                            <span className="font-semibold text-navy">Ví dụ nghề {c.profile.name.toLowerCase()}: </span>
+                            <span className="font-semibold text-navy">Ví dụ nghề {lowerFirst(c.profile.name)}: </span>
                             {c.profile.desc}
                           </p>
                         )}

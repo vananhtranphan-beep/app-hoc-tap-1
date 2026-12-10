@@ -1,6 +1,6 @@
 import React from "react";
 import { Columns3, Bot, FlaskConical, ArrowLeft } from "lucide-react";
-import { Career, sameField } from "../../data/careerData";
+import { Career, sameField, lowerFirst } from "../../data/careerData";
 import { CareerState, Suggestion } from "../../lib/career";
 import { Card, CodeBadge, GhostBtn } from "./ui";
 import { ExperiencePanel } from "./ExperiencePanel";
@@ -58,7 +58,7 @@ export const CareerDetail: React.FC<Props> = ({ career: c, state, suggestion, ha
         </div>
         {c.profile ? (
           <p className="text-ink">
-            <span className="font-semibold text-navy">Ví dụ nghề {c.profile.name.toLowerCase()}: </span>
+            <span className="font-semibold text-navy">Ví dụ nghề {lowerFirst(c.profile.name)}: </span>
             {c.profile.desc}
           </p>
         ) : (

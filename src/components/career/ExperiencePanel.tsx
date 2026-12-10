@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Celebration, CelebrationData } from "../Celebration";
 import { Clock, Target, ListChecks, Flag, CheckCircle2, Play, FlaskConical, LayoutGrid } from "lucide-react";
-import { Career, RIASEC } from "../../data/careerData";
+import { Career, RIASEC, lowerFirst } from "../../data/careerData";
 import { CareerState } from "../../lib/career";
 
 // ============================================================
@@ -45,7 +45,7 @@ export const ExperiencePanel: React.FC<{ career: Career; state: CareerState; upd
             <h3 className="text-xl sm:text-2xl font-black mt-2 drop-shadow-sm">{x.title}</h3>
             <p className="text-sm text-white/90 mt-1 font-semibold">
               {c.profile
-                ? `Thử làm như một ${c.profile.name.toLowerCase()} trong khoảng ${x.minutes} phút`
+                ? `Thử làm như một ${lowerFirst(c.profile.name)} trong khoảng ${x.minutes} phút`
                 : `Hoạt động chung của nhóm ${RIASEC[c.codes[0]].name}, giúp bạn thử làm việc như người trong nghề ${c.name.toLowerCase()}`}
             </p>
           </div>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Columns3, Search, X, ArrowRight, Sparkles } from "lucide-react";
-import { CAREERS, Career, RIASEC, RIASEC_ORDER, RiasecCode, careerById, mainGroups } from "../../data/careerData";
+import { CAREERS, Career, RIASEC, RIASEC_ORDER, RiasecCode, careerById, mainGroups, lowerFirst } from "../../data/careerData";
 import { CareerState } from "../../lib/career";
 import { Card, CodeBadge, GROUP_STYLE, GhostBtn, PrimaryBtn } from "./ui";
 
@@ -181,7 +181,7 @@ export const CatalogStep: React.FC<Props> = ({ state, recommendedIds, onOpenCare
                   ))}
                 </div>
                 <p className="text-sm text-ink line-clamp-3">
-                  {c.profile ? `Ví dụ nghề ${c.profile.name.toLowerCase()}: ${c.profile.desc}` : `Thuộc lĩnh vực ${c.field.toLowerCase()}.`}
+                  {c.profile ? `Ví dụ nghề ${lowerFirst(c.profile.name)}: ${c.profile.desc}` : `Thuộc lĩnh vực ${c.field.toLowerCase()}.`}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                   <button
